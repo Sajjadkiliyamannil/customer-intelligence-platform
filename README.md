@@ -39,6 +39,16 @@ Olist has about 93,000 delivered-order customers, and 97% of them bought only on
 ![Geography](assets/geography.png)
 ![3D explorer](assets/3d.png)
 
+## Repeat purchase model
+Can the first order predict who will buy again within 180 days?
+
+- 55,907 customers had a full 180 days to return. Only 3.1% did.
+- Logistic regression and gradient boosting both reached ROC-AUC of about 0.57 to 0.58 (random = 0.50). A bootstrap 95% range for logistic regression is 0.55 to 0.61.
+- The 10% of customers ranked most likely to repeat bought again about 1.4x to 2.1x as often as the average customer (95% range).
+- The strongest signals were number of installments, order value and delivery time. These are associations in a weak model, not proven causes.
+
+**Takeaway:** first-order data gives a modest but real signal. It can help rank customers for a retention campaign, but it cannot predict individual customers reliably. Better prediction would need browsing, marketing and product data that Olist does not provide.
+
 ## Run it yourself
 Download the Olist dataset from Kaggle and place the CSV files in data/raw, run the notebooks 01 to 04 in order, then start the dashboard with:
 
