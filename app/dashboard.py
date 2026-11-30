@@ -128,7 +128,7 @@ with tab2:
         delivery_days=("avg_delivery_days", "mean"),
         recency_days=("recency", "mean"),
         installments=("avg_installments", "mean")).round(2)
-    st.dataframe(prof, use_container_width=True)
+    st.dataframe(prof, width="stretch")
 
 # ---------- Tab 3: Geography ----------
 with tab3:
