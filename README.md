@@ -1,5 +1,7 @@
 # Customer Intelligence Platform
 
+**Live dashboard:** https://sajjad-customer-segments.streamlit.app/
+
 An interactive customer segmentation project on the Olist Brazilian e-commerce dataset, built with Python, scikit-learn, Plotly and Streamlit.
 
 ## Problem
