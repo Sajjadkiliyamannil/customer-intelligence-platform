@@ -52,14 +52,14 @@ Notes: revenue is item price only (no freight) for delivered orders. Payment sha
 ![3D explorer](assets/3d.png)
 
 ## Repeat purchase model
-Can the first order predict who will buy again within 180 days?
+Can the first order predict who will buy again within 180 days? Two versions of the target were tested (see `05_repeat_purchase_model.ipynb`).
 
-- 55,907 customers had a full 180 days to return. Only 3.1% did.
-- Logistic regression and gradient boosting both reached ROC-AUC of about 0.57 to 0.58 (random = 0.50). A bootstrap 95% range for logistic regression is 0.55 to 0.61.
-- The 10% of customers ranked most likely to repeat bought again about 1.4x to 2.1x as often as the average customer (95% range).
-- The strongest signals were number of installments, order value and delivery time. These are associations in a weak model, not proven causes.
+- 55,907 customers had a full 180 days to return. 3.12% placed a second order, but 36.7% of those repeaters (639 customers) only ordered again on the same day. These are probably split baskets, not loyalty, so a stricter target (an order on a later day) was also tested: 1.97% of customers (1,103).
+- Any second order: ROC-AUC 0.58 (95% range 0.55 to 0.61), top-decile lift 1.4x to 2.1x.
+- Order on a later day: ROC-AUC 0.55 (95% range 0.52 to 0.59), top-decile lift 0.8x to 1.6x. The lift range includes 1.0, so there is no reliable evidence that the top-ranked customers repeat more often than average.
+- For the stricter target, order value and delivery time were the strongest signals. Installments, the top signal for the first target, lost most of its weight.
 
-**Takeaway:** first-order data gives a modest but real signal. It can help rank customers for a retention campaign, but it cannot predict individual customers reliably. Better prediction would need browsing, marketing and product data that Olist does not provide.
+**Takeaway:** first-order data barely predicts real repeat purchases, and the first result was partly an effect of same-day orders. The model should not be used to target individual customers. Better prediction would need browsing, marketing and product data that Olist does not provide.
 
 ## Cohort retention and customer value
 Customers were grouped by the month of their first order (Jan 2017 to Aug 2018) and followed for up to 12 months. See `07_cohort_clv.ipynb`.
@@ -68,7 +68,7 @@ Customers were grouped by the month of their first order (Jan 2017 to Aug 2018) 
 - 2,801 customers ordered more than once. 41.7% of them placed the second order in the same calendar month as the first, and 30.5% on the same day. Many of these may be split baskets (several sellers in one purchase) and not loyalty. The data cannot confirm this. The median time to a second order is 28 days.
 - In their first 180 days, repeat customers spent R$257 versus R$136 for one-time customers (1.9x), but they are only 3.1% of customers and 5.7% of revenue.
 - Predictive lifetime value models (BG/NBD and similar) need repeat behavior to learn from, so they were not used. Single cells in the cohort heatmap rest on very few customers and are noisy.
-- The repeat purchase model above counts same-day second orders as repeats.
+- The repeat purchase model tests both the original and a stricter later-day target (see above).
 
 ## Run it yourself
 Download the Olist dataset from Kaggle and place the CSV files in data/raw, run the notebooks 01 to 04 in order, then start the dashboard with:
