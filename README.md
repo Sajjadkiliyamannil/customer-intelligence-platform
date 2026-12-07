@@ -35,6 +35,16 @@ Olist has about 93,000 delivered-order customers, and 97% of them bought only on
 3. Win back lapsing customers with time-limited discounts.
 4. Offer happy new customers a second-purchase coupon.
 
+## SQL analysis
+Nine business queries on the same data, loaded into SQLite and written in plain SQL (joins, CTEs, window functions such as LAG, RANK and SUM OVER). All queries are in `sql/olist_queries.sql`, with results in `06_sql_analysis.ipynb`.
+
+- Monthly revenue grew from R$112K (Jan 2017) to about R$0.85M to R$0.98M a month since Jan 2018, then levelled off. The Nov 2017 spike (+52%) is likely Black Friday.
+- 8% of orders arrive late and average 2.57 stars versus 4.29 for on-time orders. Orders taking 22+ days average 3.12 stars.
+- 76.9% of orders are paid by credit card (3.5 installments on average). Seller revenue is spread out: the top 10 sellers hold about 13% of the total.
+- The repeat customer rate is 3.0% (2,801 of 93,358), which matches the Python analysis.
+
+Notes: revenue is item price only (no freight) for delivered orders. Payment shares add to more than 100% because an order can use several payment methods.
+
 ## Dashboard
 ![Overview](assets/overview.png)
 ![Segment fingerprints](assets/radar.png)
