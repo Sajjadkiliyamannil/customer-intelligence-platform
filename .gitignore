@@ -7,3 +7,6 @@ raw/
 outputs/*
 !outputs/customer_segments_named.csv
 app.py
+!outputs/cohort_retention_matrix.csv
+!outputs/cohort_retention_avg.csv
+!outputs/customer_value_summary.csv

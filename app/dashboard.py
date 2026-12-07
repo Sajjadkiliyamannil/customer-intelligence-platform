@@ -84,7 +84,7 @@ k2.metric("Revenue", f"R$ {f['monetary'].sum():,.0f}")
 k3.metric("Avg spend", f"R$ {f['monetary'].mean():,.0f}")
 k4.metric("Avg review", f"{f['avg_review'].mean():.2f} ★")
 
-tab1, tab2, tab3, tab4 = st.tabs(["Overview", "Segment profiles", "Geography", "Explorer & Insights"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs(["Overview", "Segment profiles", "Geography", "Explorer & Insights", "Retention & Repeat"])
 
 # ---------- Tab 1: Overview ----------
 with tab1:
@@ -181,4 +181,45 @@ with tab4:
 2. **Fix delivery in high-complaint states** and proactively contact customers with delayed orders.
 3. **Win back Lapsing customers** with time-limited discounts.
 4. **Turn Happy New Customers into repeat buyers** with a second-purchase coupon.
+""")
+
+# ---------- Tab 5: Retention & Repeat ----------
+with tab5:
+    st.caption("This tab covers all 93,358 customers and does not change with the sidebar filters.")
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Repeat customers", "2,801 (3.0%)")
+    m2.metric("Repeaters: 2nd order same day", "30.5%")
+    m3.metric("Repeaters: 2nd order same month", "41.7%")
+    m4.metric("Median days to 2nd order", "28")
+
+    heat = pd.read_csv(ROOT / "outputs" / "cohort_retention_matrix.csv", index_col=0)
+    fig = px.imshow(heat, text_auto=True, aspect="auto", color_continuous_scale="Viridis",
+                    labels=dict(x="Months after first order", y="Cohort (month of first order)",
+                                color="% of cohort"),
+                    title="Cohort retention: % of customers who ordered again")
+    fig.update_layout(height=620)
+    fig.update_yaxes(type="category")
+    fig.update_xaxes(type="category")
+    st.plotly_chart(fig, use_container_width=True)
+    st.caption("Early cohorts are small, so a single cell can rest on just 1 to 5 customers and is noisy.")
+
+    avg = pd.read_csv(ROOT / "outputs" / "cohort_retention_avg.csv")
+    fig2 = px.bar(avg, x="months_after_first_order", y="retention_pct",
+                  labels={"retention_pct": "% ordering again that month",
+                          "months_after_first_order": "Months after first order"},
+                  title="Average retention by month (all cohorts)")
+    fig2.update_xaxes(dtick=1)
+    st.plotly_chart(fig2, use_container_width=True)
+
+    st.subheader("Customer value in the first 180 days")
+    st.caption("Based on the 55,907 customers whose first order is at least 180 days before the end of the data, so repeat counts differ from the 2,801 above.")
+    val = pd.read_csv(ROOT / "outputs" / "customer_value_summary.csv", index_col=0)
+    st.dataframe(val, width="stretch")
+
+    st.subheader("What this means")
+    st.markdown("""
+- Only about 0.5% of customers order again the next month, falling to about 0.2% a month by month 5.
+- 41.7% of repeat customers placed the second order in the same month as the first, and 30.5% on the same day. These may be split baskets, not loyalty.
+- Repeat customers spent BRL 257 in their first 180 days versus BRL 136 for one-time customers, but they are only 3.1% of customers in this analysis.
+- The repeat-purchase model barely beats random guessing: ROC-AUC 0.58 for any second order and 0.55 for an order on a later day. For the stricter target the top-decile lift range (0.8x to 1.6x) includes 1.0, so the model cannot reliably pick out likely repeaters.
 """)
