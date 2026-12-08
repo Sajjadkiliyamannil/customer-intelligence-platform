@@ -193,15 +193,19 @@ with tab5:
     m4.metric("Median days to 2nd order", "28")
 
     heat = pd.read_csv(ROOT / "outputs" / "cohort_retention_matrix.csv", index_col=0)
+    heat = heat.dropna(how="all")
     fig = px.imshow(heat, text_auto=True, aspect="auto", color_continuous_scale="Viridis",
                     labels=dict(x="Months after first order", y="Cohort (month of first order)",
                                 color="% of cohort"),
                     title="Cohort retention: % of customers who ordered again")
-    fig.update_layout(height=620)
+    fig.update_layout(height=620, coloraxis_colorbar=dict(title="% of cohort", ticksuffix="%"))
+    fig.update_traces(text=[["" if pd.isna(v) else f"{v:.2f}%" for v in row] for row in heat.values],
+                      texttemplate="%{text}", hoverongaps=False,
+                      hovertemplate="Cohort %{y}<br>Month %{x}<br>%{z:.2f}% ordered again<extra></extra>")
     fig.update_yaxes(type="category")
     fig.update_xaxes(type="category")
     st.plotly_chart(fig, use_container_width=True)
-    st.caption("Early cohorts are small, so a single cell can rest on just 1 to 5 customers and is noisy.")
+    st.caption("Each cell is the percentage of that month's first-time customers who ordered again in that later month. For example, 0.28% means about 3 in every 1,000 customers. Early cohorts are small, so a single cell can rest on just 1 to 5 customers and is noisy.")
 
     avg = pd.read_csv(ROOT / "outputs" / "cohort_retention_avg.csv")
     fig2 = px.bar(avg, x="months_after_first_order", y="retention_pct",
@@ -209,6 +213,9 @@ with tab5:
                           "months_after_first_order": "Months after first order"},
                   title="Average retention by month (all cohorts)")
     fig2.update_xaxes(dtick=1)
+    fig2.update_yaxes(ticksuffix="%")
+    fig2.update_traces(texttemplate="%{y:.2f}%", textposition="outside", cliponaxis=False)
+    fig2.update_layout(margin=dict(t=60))
     st.plotly_chart(fig2, use_container_width=True)
 
     st.subheader("Customer value in the first 180 days")

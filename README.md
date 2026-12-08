@@ -50,6 +50,7 @@ Notes: revenue is item price only (no freight) for delivered orders. Payment sha
 ![Segment fingerprints](assets/radar.png)
 ![Geography](assets/geography.png)
 ![3D explorer](assets/3d.png)
+![Retention and repeat](assets/retention.png)
 
 ## Repeat purchase model
 Can the first order predict who will buy again within 180 days? Two versions of the target were tested (see `05_repeat_purchase_model.ipynb`).
