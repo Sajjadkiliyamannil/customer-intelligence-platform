@@ -89,23 +89,79 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs(["Overview", "Segment profiles", "Geograp
 # ---------- Tab 1: Overview ----------
 with tab1:
     s = f.groupby("segment").agg(customers=("customer_unique_id", "count"),
-                                 revenue=("monetary", "sum")).reset_index()
-    s["Customer share %"] = s["customers"] / s["customers"].sum() * 100
-    s["Revenue share %"] = s["revenue"] / s["revenue"].sum() * 100
+                                 revenue=("monetary", "sum"),
+                                 avg_review=("avg_review", "mean"),
+                                 avg_delivery=("avg_delivery_days", "mean")).reset_index()
+    s["cust_share"] = s["customers"] / s["customers"].sum() * 100
+    s["rev_share"] = s["revenue"] / s["revenue"].sum() * 100
+    s = s.sort_values("revenue", ascending=False).reset_index(drop=True)
+    order = list(s["segment"])
+    seg_colors = [COLORS[x] for x in order]
 
-    c1, c2 = st.columns(2)
-    c1.plotly_chart(px.pie(s, names="segment", values="customers", hole=0.55,
-                           color="segment", color_discrete_map=COLORS,
-                           title="Customer share by segment"), use_container_width=True)
-    comp = s.melt(id_vars="segment", value_vars=["Customer share %", "Revenue share %"],
-                  var_name="metric", value_name="percent")
-    c2.plotly_chart(px.bar(comp, x="segment", y="percent", color="metric", barmode="group",
-                           title="Customer share vs revenue share"), use_container_width=True)
+    top = s.iloc[0]
+    st.markdown(f"**{top['segment']}** make up {top['cust_share']:.0f}% of customers but {top['rev_share']:.0f}% of revenue.")
+    lo = s.loc[s["avg_review"].idxmin()]
+    slow = s.loc[s["avg_delivery"].idxmax()]
+    st.markdown(f"Lowest average review: **{lo['segment']}** ({lo['avg_review']:.2f} stars). Longest average delivery: **{slow['segment']}** ({slow['avg_delivery']:.0f} days).")
 
-    fig = px.sunburst(f, path=["segment", "main_payment"], color="segment",
-                      color_discrete_map=COLORS, title="Segments by payment method")
-    fig.update_layout(height=550)
-    st.plotly_chart(fig, use_container_width=True)
+    m1, m2 = st.columns(2)
+
+    figA = go.Figure()
+    figA.add_bar(y=s["segment"], x=s["cust_share"], orientation="h", marker_color="#B2BEC3",
+                 text=s["cust_share"].round(1).astype(str) + "%", textposition="outside")
+    figA.add_bar(y=s["segment"], x=s["rev_share"], orientation="h", marker_color=seg_colors,
+                 text=s["rev_share"].round(1).astype(str) + "%", textposition="outside")
+    figA.update_layout(barmode="group", title=dict(text="Customers vs revenue", font_size=16),
+                       height=360, margin=dict(t=60, b=20, l=10, r=30), showlegend=False)
+    figA.update_yaxes(categoryorder="array", categoryarray=order[::-1], title=None)
+    figA.update_xaxes(ticksuffix="%", range=[0, max(s["cust_share"].max(), s["rev_share"].max()) * 1.25])
+    m1.plotly_chart(figA, use_container_width=True)
+    m1.caption("Grey bar = share of customers. Coloured bar = share of revenue.")
+
+    label_pos = {"Big-Ticket Installment Buyers": "top center",
+                 "Lapsing Low-Spenders": "middle right",
+                 "Loyal Repeat Buyers": "bottom center"}
+    figB = go.Figure()
+    for _, r in s.iterrows():
+        figB.add_trace(go.Scatter(
+            x=[r["avg_delivery"]], y=[r["avg_review"]], mode="markers+text",
+            text=[r["segment"].split(" ")[0]], textposition=label_pos.get(r["segment"], "top center"),
+            customdata=[[r["segment"], int(r["customers"])]],
+            hovertemplate="<b>%{customdata[0]}</b><br>Customers: %{customdata[1]:,}<br>Average delivery: %{x:.1f} days<br>Average review: %{y:.2f}<extra></extra>",
+            marker=dict(size=[int(r["customers"])], sizemode="area",
+                        sizeref=2.0 * float(s["customers"].max()) / (48.0 ** 2), sizemin=10,
+                        color=COLORS[r["segment"]], opacity=0.75, line=dict(width=1.5, color="white"))))
+    figB.update_layout(title=dict(text="Delivery time vs review score", font_size=16),
+                       height=360, margin=dict(t=60, b=40, l=10, r=30), showlegend=False)
+    figB.update_xaxes(title="Average delivery time (days)",
+                      range=[max(0, s["avg_delivery"].min() - 3), s["avg_delivery"].max() + 3])
+    figB.update_yaxes(title="Average review score", range=[1, 5.9])
+    m2.plotly_chart(figB, use_container_width=True)
+    m2.caption("Bubble size = number of customers. Further right = longer delivery, lower = lower reviews. Hover for details.")
+
+    n1, n2 = st.columns(2)
+    pm = f.copy()
+    pm["payment"] = pm["main_payment"].replace({"debit_card": "other", "voucher": "other", "unknown": "other"})
+    mix = pd.crosstab(pm["segment"], pm["payment"], normalize="index") * 100
+    cols = [c for c in ["credit_card", "boleto", "other"] if c in mix.columns]
+    mix = mix.reindex(index=order)[cols]
+    mix.columns = [c.replace("_", " ").capitalize() for c in cols]
+    figD = px.imshow(mix.round(0), aspect="auto", color_continuous_scale="Blues", zmin=0, zmax=100)
+    figD.update_traces(texttemplate="%{z:.0f}%")
+    figD.update_layout(title=dict(text="How each segment pays (% of its customers)", font_size=16),
+                       height=330, margin=dict(t=60, b=50, l=10, r=30), coloraxis_showscale=False)
+    figD.update_xaxes(side="bottom", title=None)
+    figD.update_yaxes(title=None)
+    n1.plotly_chart(figD, use_container_width=True)
+
+    tbl = s[["segment", "customers", "rev_share", "avg_review", "avg_delivery"]].copy()
+    tbl.columns = ["Segment", "Customers", "Revenue share %", "Avg review", "Avg delivery (days)"]
+    tbl["Revenue share %"] = tbl["Revenue share %"].round(1)
+    tbl["Avg review"] = tbl["Avg review"].round(2)
+    tbl["Avg delivery (days)"] = tbl["Avg delivery (days)"].round(1)
+    n2.markdown("**Segment numbers**")
+    n2.dataframe(tbl, width="stretch", hide_index=True)
+
 
 # ---------- Tab 2: Segment profiles ----------
 with tab2:
