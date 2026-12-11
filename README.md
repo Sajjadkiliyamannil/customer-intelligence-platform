@@ -47,9 +47,20 @@ Notes: revenue is item price only (no freight) for delivered orders. Payment sha
 
 ## Dashboard
 ![Overview](assets/overview.png)
+
+*Overview: 22% of customers generate 43% of revenue, and the segment with the slowest deliveries has the lowest reviews.*
+
 ![Segment fingerprints](assets/radar.png)
+
+*Segment profiles: how the 5 customer segments differ on spend, frequency, recency, reviews, delivery time and installments.*
+
 ![Geography](assets/geography.png)
+
+*Geography: the mix of segments in each state.*
+
 ![Retention and repeat](assets/retention.png)
+
+*Retention: only 3% of customers order again, and about 30% of those repeat customers do so on the same day.*
 
 ## Repeat purchase model
 Can the first order predict who will buy again within 180 days? Two versions of the target were tested (see `05_repeat_purchase_model.ipynb`).
